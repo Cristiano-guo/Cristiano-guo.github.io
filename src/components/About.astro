@@ -1,0 +1,204 @@
+---
+import Icon from "./Icon.astro";
+import Seal from "./Seal.astro";
+import { pick, useT, withBase, type Lang } from "../i18n";
+import { profile } from "../lib/data";
+import { inlineMd } from "../lib/markdown";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<section id="about" class="section about">
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>{t("about.eyebrow")}</span>
+    <h2 class="h2 statement" data-reveal style="--d:.06s">{pick(profile.statement, lang)}</h2>
+
+    <div class="about-grid">
+      <figure class="portrait" data-reveal>
+        <img src={withBase(profile.avatar)} alt={pick(profile.name, lang)} width="600" height="750" loading="lazy" decoding="async" />
+        {
+          profile.location && (
+            <figcaption>
+              <Icon name="location" size={14} />
+              {pick(profile.location, lang)}
+            </figcaption>
+          )
+        }
+      </figure>
+
+      <div class="about-body" data-reveal style="--d:.12s">
+        <p class="bio prose-inline" set:html={inlineMd(pick(profile.bio, lang), lang)} />
+        {
+          profile.nextChapter && (
+            <div class="next card">
+              <Seal size={40} />
+              <div>
+                <span class="next-label">{t("about.next")}</span>
+                <span class="next-text">{pick(profile.nextChapter, lang)}</span>
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <h3 class="sub" data-reveal>{t("about.interests")}</h3>
+    <div class="interests">
+      {
+        profile.interests.map((it, i) => (
+          <div data-reveal style={`--d:${i * 0.08}s`}>
+            <article class="interest card">
+              <span class="interest-icon">
+                <Icon name={it.icon} size={26} stroke={1.5} />
+              </span>
+              <h4>{pick(it.title, lang)}</h4>
+              <p>{pick(it.desc, lang)}</p>
+            </article>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .statement {
+    max-width: 16ch;
+    margin-bottom: clamp(48px, 7vw, 88px);
+  }
+  :global(html[lang="zh-CN"]) .statement {
+    max-width: 14em;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+  }
+
+  .portrait {
+    margin: 0;
+    position: relative;
+  }
+  .portrait img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  .portrait figcaption {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 980px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #1d1d1f;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .bio {
+    margin: 0;
+    font-size: clamp(1.1875rem, 2vw, 1.5rem);
+    line-height: 1.55;
+    letter-spacing: -0.015em;
+    color: var(--text-2);
+  }
+
+  .next {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 36px;
+    padding: 18px 22px;
+    background: var(--grad-soft);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .next > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .next-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .next-text {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .sub {
+    margin: clamp(80px, 11vw, 140px) 0 28px;
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .interests {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .interest {
+    height: 100%;
+    padding: 32px 28px 30px;
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .interest:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+  .interest-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--grad-soft);
+    color: var(--accent);
+    margin-bottom: 22px;
+  }
+  .interest h4 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .interest p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.9875rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 860px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+    .portrait {
+      max-width: 360px;
+    }
+    .interests {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

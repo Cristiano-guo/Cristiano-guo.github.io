@@ -1,0 +1,105 @@
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
+    "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
+    sans-serif;
+  --font-serif: "Songti SC", "Noto Serif SC", "STSong", "Source Han Serif SC", Georgia, serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* West Lake palette */
+  --lake: #2f7f86;
+  --dai: #3a4a5c;
+  --lotus: #e8a2a8;
+  --seal: #b8322f;
+
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 0.8s;
+
+  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-lg: 28px;
+
+  --nav-h: 52px;
+  --max-w: 1080px;
+  --gutter: clamp(20px, 5vw, 48px);
+
+  --fs-hero: clamp(3rem, 9vw, 6.5rem);
+  --fs-h2: clamp(2.25rem, 5.6vw, 4rem);
+  --fs-h3: clamp(1.25rem, 2.2vw, 1.5rem);
+  --fs-lead: clamp(1.125rem, 2vw, 1.5rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.875rem;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fbfbfd;
+  --bg-elev: #ffffff;
+  --bg-soft: #f5f5f7;
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #76767b;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.14);
+  --nav-bg: rgba(251, 251, 253, 0.72);
+  --overlay: rgba(250, 250, 252, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.04), 0 24px 48px rgba(0, 0, 0, 0.1);
+  --card-border: transparent;
+
+  --accent: #2a7980;
+  --accent-2: #d9828b;
+  --grad: linear-gradient(100deg, #2a7980 0%, #4c9a9a 38%, #d9828b 100%);
+  --grad-soft: linear-gradient(135deg, rgba(47, 127, 134, 0.12), rgba(232, 162, 168, 0.14));
+
+  /* Hero scene: clear-day lake */
+  --sky-top: #fbfbfd;
+  --sky-bottom: #eef3f3;
+  --orb: radial-gradient(circle, rgba(244, 180, 176, 0.9) 0%, rgba(244, 180, 176, 0.35) 38%, rgba(244, 180, 176, 0) 70%);
+  --mtn-1: #c9d6d8;
+  --mtn-2: #a9bec1;
+  --mtn-3: #7f9ba0;
+  --mtn-4: #4f6d73;
+  --water: #e9f0f0;
+  --strand-a: 42, 121, 128;
+  --strand-b: 217, 130, 139;
+  --ripple: 63, 107, 112;
+  --stars-opacity: 0;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-elev: #111113;
+  --bg-soft: #0a0a0b;
+  --text: #f5f5f7;
+  --text-2: #a1a1a6;
+  --text-3: #86868b;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --nav-bg: rgba(0, 0, 0, 0.66);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --shadow: none;
+  --shadow-hover: 0 24px 48px rgba(0, 0, 0, 0.6);
+  --card-border: rgba(255, 255, 255, 0.1);
+
+  --accent: #5cc1bd;
+  --accent-2: #f0a7ae;
+  --grad: linear-gradient(100deg, #5cc1bd 0%, #8fd3cb 35%, #f0a7ae 100%);
+  --grad-soft: linear-gradient(135deg, rgba(92, 193, 189, 0.16), rgba(240, 167, 174, 0.12));
+
+  /* Hero scene: moonlit lake */
+  --sky-top: #000000;
+  --sky-bottom: #0a1922;
+  --orb: radial-gradient(circle, rgba(236, 240, 232, 0.95) 0%, rgba(236, 240, 232, 0.22) 30%, rgba(236, 240, 232, 0) 66%);
+  --mtn-1: #172a33;
+  --mtn-2: #11222b;
+  --mtn-3: #0b1a22;
+  --mtn-4: #061118;
+  --water: #03080c;
+  --strand-a: 92, 193, 189;
+  --strand-b: 240, 167, 174;
+  --ripple: 150, 190, 200;
+  --stars-opacity: 1;
+}

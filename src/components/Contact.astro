@@ -1,0 +1,153 @@
+---
+import Icon from "./Icon.astro";
+import InkRidge from "./InkRidge.astro";
+import { useT, withBase, type Lang } from "../i18n";
+import { profile, socialLinks } from "../lib/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<section id="contact" class="section contact">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap contact-inner">
+    <span class="eyebrow" data-reveal>{t("contact.eyebrow")}</span>
+    <h2 class="h2 contact-title" data-reveal style="--d:.06s">{t("contact.title")}</h2>
+    <p class="lead" data-reveal style="--d:.12s">{t("contact.lead")}</p>
+
+    <div class="email-row" data-reveal style="--d:.18s">
+      <a href={`mailto:${profile.email}`} class="email grad-text">{profile.email}</a>
+      <button type="button" class="copy" data-copy-email={profile.email} data-copied={t("contact.copied")} aria-label={t("contact.copy")} title={t("contact.copy")}>
+        <Icon name="copy" size={18} />
+      </button>
+    </div>
+
+    <div class="socials" data-reveal style="--d:.24s">
+      {
+        socialLinks.map(({ kind, url, label }) => (
+          <a href={url} target="_blank" rel="noopener" class="social">
+            <Icon name={kind} size={16} />
+            {label}
+          </a>
+        ))
+      }
+      {
+        profile.cv && (
+          <a href={withBase(profile.cv)} class="social" download>
+            <Icon name="download" size={16} />
+            CV
+          </a>
+        )
+      }
+    </div>
+  </div>
+  <InkRidge class="contact-ink" />
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding-bottom: 0;
+  }
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: min(900px, 120vw);
+    aspect-ratio: 2 / 1;
+    translate: -50% -50%;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%);
+    filter: blur(20px);
+    pointer-events: none;
+  }
+  .contact-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .contact-title {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+  }
+  .lead {
+    max-width: 34ch;
+    margin: 20px 0 0;
+  }
+
+  .email-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 40px;
+  }
+  .email {
+    font-size: clamp(1.375rem, 3.4vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    word-break: break-all;
+  }
+  .copy {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .copy:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .copy:active {
+    transform: scale(0.94);
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 980px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: border-color 0.25s var(--ease), transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+  }
+  .social:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .contact :global(.contact-ink) {
+    margin-top: clamp(64px, 10vw, 120px);
+  }
+</style>
+
+<script>
+  import { copyText } from "../scripts/toast";
+
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as Element | null)?.closest<HTMLElement>("[data-copy-email]");
+    if (btn) copyText(btn.dataset.copyEmail ?? "", btn.dataset.copied ?? "Copied");
+  });
+</script>

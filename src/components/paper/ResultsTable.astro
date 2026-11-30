@@ -1,0 +1,157 @@
+---
+import type { ResultTable } from "../../data/projects/mergevolve";
+
+interface Props {
+  table: ResultTable;
+  methodLabel: string;
+  label: string;
+}
+const { table, methodLabel, label } = Astro.props;
+
+// Rank each column: 1 = best (bold), 2 = second best (underlined). Ties share a rank.
+const ranks = table.columns.map((_, c) => {
+  const distinct = [...new Set(table.rows.map((r) => r.values[c]))].sort((a, b) => b - a);
+  return (v: number) => distinct.indexOf(v) + 1;
+});
+
+const groups: { label: string; span: number }[] = [];
+for (const col of table.columns) {
+  const last = groups.at(-1);
+  if (col.group && last?.label === col.group) last.span++;
+  else groups.push({ label: col.group ?? "", span: 1 });
+}
+const hasGroups = table.columns.some((c) => c.group);
+---
+
+<div class="table-scroll" tabindex="0" role="region" aria-label={label}>
+  <table>
+    <thead>
+      {
+        hasGroups && (
+          <tr class="group-row">
+            <th rowspan="2" scope="col" class="method">
+              {methodLabel}
+            </th>
+            {groups.map((g) => (
+              <th colspan={g.span} scope="colgroup">
+                <span>{g.label}</span>
+              </th>
+            ))}
+          </tr>
+        )
+      }
+      <tr>
+        {
+          !hasGroups && (
+            <th scope="col" class="method">
+              {methodLabel}
+            </th>
+          )
+        }
+        {table.columns.map((c) => <th scope="col">{c.label}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        table.rows.map((row) => (
+          <tr class:list={{ ours: row.ours }}>
+            <th scope="row" class="method">
+              {row.method}
+            </th>
+            {row.values.map((v, c) => {
+              const rank = ranks[c]!(v);
+              return <td class:list={{ best: rank === 1, second: rank === 2 }}>{v.toFixed(2)}</td>;
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .table-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow);
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.84375rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  th,
+  td {
+    padding: 12px 9px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  thead th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text-2);
+  }
+  .group-row th[colspan] {
+    padding-bottom: 6px;
+    border-bottom: 0;
+  }
+  .group-row th[colspan] span {
+    display: block;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--text);
+  }
+  .method {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    text-align: left;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg-elev);
+    padding-left: 18px;
+    padding-right: 12px;
+  }
+  td:last-child,
+  thead tr:last-child th:last-child {
+    padding-right: 18px;
+  }
+  thead .method {
+    color: var(--text-2);
+    vertical-align: bottom;
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  td {
+    color: var(--text-2);
+  }
+  td.best {
+    font-weight: 700;
+    color: var(--text);
+  }
+  td.second {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    color: var(--text);
+  }
+  tr.ours > * {
+    background: color-mix(in srgb, var(--accent) 9%, var(--bg-elev));
+  }
+  tr.ours .method {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  tr.ours td.best {
+    color: var(--accent);
+  }
+</style>

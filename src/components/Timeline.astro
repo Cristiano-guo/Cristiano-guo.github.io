@@ -1,0 +1,173 @@
+---
+import { formatDate, pick, useT, type Lang } from "../i18n";
+import type { TimelineItem } from "../lib/data";
+import { inlineMd } from "../lib/markdown";
+
+interface Props {
+  lang: Lang;
+  items: TimelineItem[];
+}
+const { lang, items } = Astro.props;
+const t = useT(lang);
+const today = new Date().toISOString().slice(0, 7);
+
+const range = (it: TimelineItem) => {
+  const start = formatDate(it.start, lang, "month");
+  const end = it.end ? formatDate(it.end, lang, "month") : t("journey.present");
+  return `${start} — ${end}`;
+};
+---
+
+<ol class="timeline">
+  {
+    items.map((it, i) => {
+      const upcoming = it.start > today;
+      return (
+        <li class:list={["tl-item", `tl-${it.type}`, { upcoming }]} data-reveal style={`--d:${Math.min(i, 5) * 0.06}s`}>
+          <div class="tl-when">
+            <span class="tl-date">{upcoming ? formatDate(it.start, lang, "month") : range(it)}</span>
+            <span class="tl-type">{t(`journey.${it.type}`)}</span>
+          </div>
+          <span class="tl-dot" aria-hidden="true" />
+          <div class="tl-what">
+            <h3>{pick(it.title, lang)}</h3>
+            <p class="tl-org">{pick(it.org, lang)}</p>
+            {it.desc && <p class="tl-desc prose-inline" set:html={inlineMd(pick(it.desc, lang), lang)} />}
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .timeline {
+    --rail: 200px;
+    --col-gap: 32px;
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--rail) + var(--col-gap) + 5px);
+    top: 10px;
+    bottom: 10px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent-2) 50%, var(--line) 100%);
+    opacity: 0.6;
+  }
+
+  .tl-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--rail) 11px 1fr;
+    gap: 0 var(--col-gap);
+    padding-bottom: 48px;
+  }
+  .tl-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .tl-when {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 4px;
+    padding-top: 1px;
+  }
+  .tl-date {
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl-type {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .tl-dot {
+    width: 11px;
+    height: 11px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    position: relative;
+    z-index: 1;
+  }
+  .tl-internship .tl-dot,
+  .tl-research .tl-dot {
+    border-color: var(--accent-2);
+  }
+  .upcoming .tl-dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+    animation: pulse 2.4s var(--ease) infinite;
+  }
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .tl-what h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .upcoming .tl-what h3 {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .tl-org {
+    margin: 2px 0 0;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .tl-desc {
+    margin: 6px 0 0;
+    color: var(--text-2);
+    font-size: 0.9875rem;
+  }
+
+  @media (max-width: 720px) {
+    .timeline {
+      --rail: 0px;
+    }
+    .timeline::before {
+      left: 5px;
+    }
+    .tl-item {
+      grid-template-columns: 11px 1fr;
+      gap: 6px 20px;
+    }
+    .tl-when {
+      grid-column: 2;
+      grid-row: 1;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 10px;
+      text-align: left;
+    }
+    .tl-dot {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .tl-what {
+      grid-column: 2;
+    }
+  }
+</style>

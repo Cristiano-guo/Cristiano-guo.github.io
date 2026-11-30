@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import NewsList from "../../components/NewsList.astro";
+import { langPaths, useT, type Lang } from "../../i18n";
+import { news } from "../../lib/data";
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+
+const byYear = new Map<string, typeof news>();
+for (const n of news) {
+  const y = n.date.slice(0, 4);
+  byYear.set(y, [...(byYear.get(y) ?? []), n]);
+}
+---
+
+<BaseLayout lang={lang} title={t("news.pageTitle")}>
+  <PageHead eyebrow={t("news.eyebrow")} title={t("news.pageTitle")} lead={t("news.pageLead")} />
+  <div class="wrap groups">
+    {
+      [...byYear.entries()].map(([year, items]) => (
+        <section class="group">
+          <h2 class="year">{year}</h2>
+          <NewsList lang={lang} items={items} />
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .groups {
+    padding-bottom: clamp(96px, 12vw, 160px);
+  }
+  .group + .group {
+    margin-top: 56px;
+  }
+  .year {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-2);
+  }
+</style>

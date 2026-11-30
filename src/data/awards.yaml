@@ -1,0 +1,10 @@
+# 荣誉奖项（自动按年份倒序；year 可省略，省略时显示奖章图标并排在最后）
+- year: 2024
+  title: { en: "Gold Award · National Third Place", zh: 全国季军（金奖） }
+  org:
+    en: China International College Students' Innovation Competition
+    zh: 中国国际大学生创新大赛
+- title: { en: First-Class Scholarship, zh: 校一等奖学金 }
+  org: { en: Xidian University, zh: 西安电子科技大学 }
+- title: { en: Outstanding Student, zh: 校优秀学生 }
+  org: { en: Xidian University, zh: 西安电子科技大学 }

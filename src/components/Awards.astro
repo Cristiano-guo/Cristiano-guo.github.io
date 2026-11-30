@@ -1,0 +1,83 @@
+---
+import Icon from "./Icon.astro";
+import { pick, type Lang } from "../i18n";
+import type { Award } from "../lib/data";
+
+interface Props {
+  lang: Lang;
+  items: Award[];
+}
+const { lang, items } = Astro.props;
+---
+
+<div class="awards">
+  {
+    items.map((a, i) => (
+      <div data-reveal style={`--d:${(i % 2) * 0.08}s`}>
+        <article class="award card">
+          {a.year ? (
+            <span class="award-year grad-text">{a.year}</span>
+          ) : (
+            <span class="award-icon">
+              <Icon name="medal" size={24} stroke={1.5} />
+            </span>
+          )}
+          <div>
+            <h3>{pick(a.title, lang)}</h3>
+            {a.org && <p>{pick(a.org, lang)}</p>}
+          </div>
+        </article>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .awards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .award {
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 28px;
+  }
+  .award-year {
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .award-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--grad-soft);
+    color: var(--accent);
+  }
+  h3 {
+    margin: 2px 0 6px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+  @media (max-width: 720px) {
+    .awards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

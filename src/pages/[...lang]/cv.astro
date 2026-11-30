@@ -1,0 +1,310 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Icon from "../../components/Icon.astro";
+import { formatDate, langPaths, pick, useT, withBase, type Lang } from "../../i18n";
+import { awards, profile, socialLinks, timeline, type TimelineItem } from "../../lib/data";
+import { inlineMd } from "../../lib/markdown";
+import { publications } from "../../lib/publications";
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+
+const education = timeline.filter((i) => i.type === "education");
+const experience = timeline.filter((i) => i.type !== "education");
+const range = (it: TimelineItem) =>
+  `${formatDate(it.start, lang, "month")} — ${it.end ? formatDate(it.end, lang, "month") : t("journey.present")}`;
+const other = lang === "zh" ? profile.name.en : profile.name.zh;
+---
+
+<BaseLayout lang={lang} title={t("cv.title")}>
+  <PageHead eyebrow={t("nav.cv")} title={t("cv.title")}>
+    <div class="cv-actions hero-fade" style="--i:2">
+      {
+        profile.cv && (
+          <a href={withBase(profile.cv)} class="btn btn-primary" download>
+            <Icon name="download" size={16} />
+            {t("cv.download")}
+          </a>
+        )
+      }
+      <button type="button" class="link-chevron print-btn" data-print>{t("cv.print")}</button>
+    </div>
+  </PageHead>
+
+  <div class="wrap">
+    <article class="sheet card" data-reveal>
+      <header class="sheet-head">
+        <div>
+          <h2>{pick(profile.name, lang)} <span class="alt">{other}</span></h2>
+          <p class="role">{pick(profile.role, lang)}</p>
+        </div>
+        <ul class="contact">
+          <li><a href={`mailto:${profile.email}`}><Icon name="mail" size={14} />{profile.email}</a></li>
+          {
+            socialLinks.map(({ kind, url }) => (
+              <li>
+                <a href={url} target="_blank" rel="noopener">
+                  <Icon name={kind} size={14} />
+                  {url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                </a>
+              </li>
+            ))
+          }
+          {profile.location && <li><Icon name="location" size={14} />{pick(profile.location, lang)}</li>}
+        </ul>
+      </header>
+
+      <section class="row">
+        <h3>{t("cv.education")}</h3>
+        <div class="entries">
+          {
+            education.map((it) => (
+              <div class="entry">
+                <div class="entry-top">
+                  <strong>{pick(it.org, lang)}</strong>
+                  <span class="when">{range(it)}</span>
+                </div>
+                <div class="entry-sub">{pick(it.title, lang)}</div>
+                {it.desc && <p class="prose-inline" set:html={inlineMd(pick(it.desc, lang), lang)} />}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        experience.length > 0 && (
+          <section class="row">
+            <h3>{t("cv.experience")}</h3>
+            <div class="entries">
+              {experience.map((it) => (
+                <div class="entry">
+                  <div class="entry-top">
+                    <strong>{pick(it.title, lang)}</strong>
+                    <span class="when">{range(it)}</span>
+                  </div>
+                  <div class="entry-sub">{pick(it.org, lang)}</div>
+                  {it.desc && <p class="prose-inline" set:html={inlineMd(pick(it.desc, lang), lang)} />}
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        publications.length > 0 && (
+          <section class="row">
+            <h3>{t("cv.publications")}</h3>
+            <ol class="pubs">
+              {publications.map((p) => (
+                <li>
+                  {p.authors.map((a, i) => (
+                    <>
+                      <span class:list={{ me: a.me }}>
+                        {a.name}
+                        {a.equal && "*"}
+                      </span>
+                      {i < p.authors.length - 1 ? ", " : ". "}
+                    </>
+                  ))}
+                  <span class="pub-title">{p.title}.</span> <em>{p.venue}</em>
+                  {p.year && !p.venue.includes(p.year) && `, ${p.year}`}.
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        awards.length > 0 && (
+          <section class="row">
+            <h3>{t("cv.awards")}</h3>
+            <ul class="awards">
+              {awards.map((a) => (
+                <li>
+                  <span>
+                    {pick(a.title, lang)}
+                    {a.org && <span class="muted"> · {pick(a.org, lang)}</span>}
+                  </span>
+                  <span class="when">{a.year}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .cv-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 28px;
+  }
+  .print-btn {
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 1.0625rem;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .sheet {
+    padding: clamp(28px, 5vw, 64px);
+    margin-bottom: clamp(96px, 12vw, 160px);
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-head h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .alt {
+    font-size: 0.55em;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 0;
+    margin-left: 8px;
+  }
+  .role {
+    margin: 6px 0 0;
+    color: var(--text-2);
+  }
+  .contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+  .contact li,
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .contact a:hover {
+    color: var(--accent);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 24px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .row h3 {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .entries {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .entry-top strong {
+    font-weight: 600;
+  }
+  .when {
+    color: var(--text-3);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .entry-sub {
+    color: var(--text-2);
+    font-style: italic;
+  }
+  .entry p {
+    margin: 4px 0 0;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .pubs {
+    margin: 0;
+    padding-left: 1.4em;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+  .pubs li + li {
+    margin-top: 12px;
+  }
+  .pubs li::marker {
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .pubs .me {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .pub-title {
+    color: var(--text);
+  }
+
+  .awards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .awards li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .muted {
+    color: var(--text-3);
+  }
+
+  @media (max-width: 720px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("click", (e) => {
+    if ((e.target as Element | null)?.closest("[data-print]")) window.print();
+  });
+</script>

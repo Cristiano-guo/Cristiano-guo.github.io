@@ -1,0 +1,76 @@
+# ------------------------------------------------------------
+# 个人信息：替换这里的占位内容即可更新全站
+# Bilingual fields use { en: ..., zh: ... }
+# ------------------------------------------------------------
+
+name:
+  en: Yuchen Guo
+  zh: 你的名字
+
+# 印章里显示的字（建议 1 个或 2-4 个汉字，例如姓氏）
+seal: 名
+
+# BibTeX 中你的署名写法，用于在作者列表中自动加粗
+bibNames:
+  - Yuchen Guo
+  - Y. Guo
+
+role:
+  en: Incoming Ph.D. Student · Westlake University
+  zh: 西湖大学 · 准博士研究生
+
+headline:
+  en: Decoding life with machine intelligence.
+  zh: 以智能之眼，读懂生命。
+
+# 首页 About 板块的大标题
+statement:
+  en: Teaching machines to read the language of life.
+  zh: 让机器读懂生命的语言。
+
+bio:
+  en: |
+    I am a senior undergraduate in Intelligence Science and Technology at **Xidian University**.
+    In Fall 2027 I will join **Westlake University** as a Ph.D. student,
+    advised by [Prof. Fajie Yuan](https://fajieyuan.github.io/).
+    My research interests include multimodal learning, AI for biology and science for AI.
+  zh: |
+    我是 **西安电子科技大学** 智能科学与技术专业的大四本科生，
+    将于 2027 年秋季加入 **西湖大学** 攻读博士学位，导师为 [原发杰](https://fajieyuan.github.io/) 博士。
+    我的研究兴趣包括多模态学习、AI for Biology 与 Science for AI。
+
+nextChapter:
+  en: Ph.D. · Westlake University · Fall 2027
+  zh: 博士 · 西湖大学 · 2027 秋
+
+interests:
+  - icon: network
+    title: { en: Multimodal Learning, zh: 多模态学习 }
+    desc:
+      en: Joint representations that connect language, vision and biological sequences.
+      zh: 连接语言、视觉与生物序列的联合表征学习。
+  - icon: helix
+    title: { en: AI for Biology, zh: AI for Biology }
+    desc:
+      en: Machine learning models that understand, predict and design proteins and other biomolecules.
+      zh: 用机器学习理解、预测并设计蛋白质等生物分子。
+  - icon: molecule
+    title: { en: Science for AI, zh: Science for AI }
+    desc:
+      en: Borrowing principles from nature — such as evolution — to build better learning algorithms.
+      zh: 从进化等自然规律中汲取灵感，设计更好的学习算法。
+
+email: guoyuhcen@westlake.edu.cn
+avatar: /avatar.svg
+cv: /cv.pdf
+location:
+  en: Xi'an, China
+  zh: 中国 · 西安
+
+# 留空或删除的链接不会显示
+links:
+  github: ""
+  scholar: https://scholar.google.com/citations?user=gCl9jNIAAAAJ
+  orcid: ""
+  x: ""
+  linkedin: ""

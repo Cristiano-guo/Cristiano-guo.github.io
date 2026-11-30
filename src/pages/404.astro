@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import InkRidge from "../components/InkRidge.astro";
+import { href, useT } from "../i18n";
+
+const en = useT("en");
+const zh = useT("zh");
+---
+
+<BaseLayout lang="en" title="404">
+  <section class="wrap nf">
+    <span class="code grad-text">404</span>
+    <h1>{en("notFound.title")}</h1>
+    <p class="lead">{en("notFound.lead")}<br /><span class="zh">{zh("notFound.title")}{zh("notFound.lead")}</span></p>
+    <div class="actions">
+      <a href={href("en", "/")} class="btn btn-primary">{en("notFound.back")}</a>
+      <a href={href("zh", "/")} class="link-chevron">{zh("notFound.back")}</a>
+    </div>
+  </section>
+  <InkRidge seed={97} />
+</BaseLayout>
+
+<style>
+  .nf {
+    min-height: 56vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 96px;
+  }
+  .code {
+    font-size: clamp(5rem, 16vw, 10rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+  h1 {
+    margin: 16px 0 0;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .lead {
+    margin: 12px 0 0;
+  }
+  .zh {
+    font-size: 0.85em;
+    color: var(--text-3);
+  }
+  .actions {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    margin-top: 32px;
+  }
+</style>

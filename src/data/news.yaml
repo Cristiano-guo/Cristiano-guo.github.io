@@ -1,0 +1,9 @@
+# 新闻动态：按日期倒序书写或乱序均可（会自动排序）
+# 日期可写到日（2026-09-24）或只写到月（2026-05）
+# 文本支持 **加粗** 与 [链接](https://...)
+- date: 2026-09-24
+  en: Accepted the Ph.D. offer from **Westlake University**. See you by the West Lake!
+  zh: 接受 **西湖大学** 博士录取，西湖畔见！
+- date: 2026-05
+  en: Our paper [MERGEvolve](/projects/mergevolve) was accepted to **PPSN 2026**.
+  zh: 论文 [MERGEvolve](/projects/mergevolve) 被 **PPSN 2026** 接收。

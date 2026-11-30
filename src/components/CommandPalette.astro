@@ -1,0 +1,549 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Icon from "./Icon.astro";
+import { formatDate, href, otherLang, pick, switchLangHref, useT, withBase, type Lang } from "../i18n";
+import { news, profile } from "../lib/data";
+import { publications } from "../lib/publications";
+import { stripMd } from "../lib/markdown";
+
+interface Props {
+  lang: Lang;
+  hasProjects: boolean;
+  hasBlog: boolean;
+  posts: CollectionEntry<"blog">[];
+  projects: CollectionEntry<"projects">[];
+}
+const { lang, hasProjects, hasBlog, posts, projects } = Astro.props;
+const t = useT(lang);
+
+type Item = {
+  group: "pages" | "actions" | "publications" | "news";
+  title: string;
+  subtitle?: string;
+  icon: string;
+  url?: string;
+  external?: boolean;
+  download?: boolean;
+  action?: "theme" | "copy";
+  value?: string;
+  keywords?: string;
+};
+
+const pages: Item[] = [
+  { title: t("nav.home"), url: href(lang, "/"), keywords: "home index 首页" },
+  { title: t("nav.about"), url: href(lang, "/#about"), keywords: "about bio 关于 简介" },
+  { title: t("nav.publications"), url: href(lang, "/publications"), keywords: "papers research 论文" },
+  { title: t("nav.news"), url: href(lang, "/news"), keywords: "news updates 动态 新闻" },
+  { title: t("journey.eyebrow"), url: href(lang, "/#journey"), keywords: "timeline education experience 经历 教育" },
+  { title: t("awards.eyebrow"), url: href(lang, "/#awards"), keywords: "awards honors 奖项 荣誉" },
+  { title: t("contact.eyebrow"), url: href(lang, "/#contact"), keywords: "contact email 联系 邮箱" },
+  ...(hasProjects ? [{ title: t("nav.projects"), url: href(lang, "/projects") }] : []),
+  ...(hasBlog ? [{ title: t("nav.blog"), url: href(lang, "/blog") }] : []),
+  { title: t("nav.cv"), url: href(lang, "/cv"), keywords: "cv resume 简历" },
+  ...posts.map((p) => ({ title: p.data.title, subtitle: t("nav.blog"), url: href(lang, `/blog/${p.id}`) })),
+  ...projects.map((p) => ({
+    title: lang === "zh" ? (p.data.titleZh ?? p.data.title) : p.data.title,
+    subtitle: t("nav.projects"),
+    url: p.data.page ? href(lang, p.data.page) : (p.data.links.demo ?? p.data.links.code ?? href(lang, "/projects")),
+  })),
+].map((p) => ({ ...p, group: "pages" as const, icon: "page" }));
+
+const linkActions: Item[] = [
+  profile.links.github && { title: t("cmdk.openGithub"), url: profile.links.github, icon: "github" },
+  profile.links.scholar && { title: t("cmdk.openScholar"), url: profile.links.scholar, icon: "scholar" },
+  profile.links.orcid && { title: t("cmdk.openOrcid"), url: profile.links.orcid, icon: "orcid" },
+]
+  .filter(Boolean)
+  .map((a) => ({ ...(a as Item), group: "actions" as const, external: true }));
+
+const actions: Item[] = [
+  { group: "actions", title: t("cmdk.toggleTheme"), icon: "moon", action: "theme", keywords: "dark light mode theme 主题 深色 浅色" },
+  {
+    group: "actions",
+    title: t("cmdk.switchLang"),
+    icon: "translate",
+    url: switchLangHref(Astro.url.pathname, otherLang(lang)),
+    keywords: "language english chinese 语言 中文 英文",
+  },
+  { group: "actions", title: t("cmdk.copyEmail"), subtitle: profile.email, icon: "mail", action: "copy", value: profile.email, keywords: "email mail 邮箱" },
+  ...(profile.cv
+    ? [{ group: "actions" as const, title: t("cmdk.downloadCv"), icon: "download", url: withBase(profile.cv), download: true, keywords: "cv resume pdf 简历" }]
+    : []),
+  ...linkActions,
+];
+
+const pubItems: Item[] = publications.map((p) => {
+  const page = p.links.find((l) => l.kind === "project" && l.url.startsWith("/"));
+  return {
+    group: "publications",
+    title: p.title,
+    subtitle: [p.abbr || p.venue, p.year].filter(Boolean).join(" · "),
+    icon: "file",
+    url: href(lang, page ? page.url : `/publications#${p.key}`),
+    keywords: [page?.url.split("/").pop(), p.abbr, ...p.authors.map((a) => a.name)].filter(Boolean).join(", "),
+  };
+});
+
+const newsItems: Item[] = news.map((n) => ({
+  group: "news",
+  title: stripMd(pick(n, lang)),
+  subtitle: formatDate(n.date, lang),
+  icon: "news",
+  url: href(lang, `/news#${n.date}`),
+}));
+
+const data = {
+  items: [...pages, ...actions, ...pubItems, ...newsItems],
+  groups: {
+    pages: t("cmdk.pages"),
+    actions: t("cmdk.actions"),
+    publications: t("cmdk.publications"),
+    news: t("cmdk.news"),
+  },
+  i18n: { empty: t("cmdk.empty"), done: t("cmdk.done") },
+};
+const iconNames = [...new Set(data.items.map((i) => i.icon)), "external"];
+---
+
+<dialog class="cmdk" data-cmdk aria-label={t("nav.search")}>
+  <div class="cmdk-panel">
+    <div class="cmdk-input-row">
+      <Icon name="search" size={18} />
+      <input
+        type="text"
+        data-cmdk-input
+        placeholder={t("cmdk.placeholder")}
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmdk-list"
+        aria-autocomplete="list"
+      />
+      <kbd>esc</kbd>
+    </div>
+    <div class="cmdk-list" id="cmdk-list" role="listbox" data-cmdk-list></div>
+    <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {t("cmdk.navigate")}</span>
+      <span><kbd>↵</kbd> {t("cmdk.open")}</span>
+      <span><kbd>esc</kbd> {t("cmdk.close")}</span>
+    </div>
+  </div>
+  <script is:inline type="application/json" data-cmdk-data set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  {
+    iconNames.map((n) => (
+      <template data-cmdk-icon={n}>
+        <Icon name={n} size={16} />
+      </template>
+    ))
+  }
+</dialog>
+
+<style>
+  .cmdk {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+  .cmdk::backdrop {
+    background: var(--overlay);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.2s var(--ease);
+  }
+  .cmdk[open]::backdrop {
+    opacity: 1;
+  }
+  .cmdk[open]:not(.is-open)::backdrop,
+  .cmdk.is-closing::backdrop {
+    opacity: 0;
+  }
+
+  .cmdk-panel {
+    position: absolute;
+    left: 50%;
+    top: min(18vh, 160px);
+    width: min(640px, calc(100vw - 32px));
+    max-height: min(560px, 70vh);
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(30px);
+    -webkit-backdrop-filter: saturate(180%) blur(30px);
+    border: 1px solid var(--line-strong);
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.04),
+      0 30px 80px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    transform: translateX(-50%) scale(0.97);
+    opacity: 0;
+    transition:
+      opacity 0.2s var(--ease),
+      transform 0.28s var(--ease-out);
+  }
+  .cmdk.is-open .cmdk-panel {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  .cmdk.is-closing .cmdk-panel {
+    transform: translateX(-50%) scale(0.98);
+    opacity: 0;
+  }
+
+  .cmdk-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-3);
+  }
+  .cmdk-input-row input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 1.125rem;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .cmdk-input-row input::placeholder {
+    color: var(--text-3);
+  }
+
+  .cmdk-list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    flex: 1;
+  }
+  .cmdk-list :global(.cmdk-group) {
+    padding: 10px 10px 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .cmdk-list :global(.cmdk-item) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+  .cmdk-list :global(.cmdk-item[aria-selected="true"]) {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .cmdk-list :global(.cmdk-icon) {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--bg-soft);
+    color: var(--text-2);
+  }
+  .cmdk-list :global(.cmdk-item[aria-selected="true"] .cmdk-icon) {
+    background: var(--accent);
+    color: #fff;
+  }
+  .cmdk-list :global(.cmdk-text) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .cmdk-list :global(.cmdk-title) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cmdk-list :global(.cmdk-sub) {
+    font-size: 0.75rem;
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cmdk-list :global(.cmdk-ext) {
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .cmdk-list :global(.cmdk-empty) {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 0.9375rem;
+  }
+
+  .cmdk-foot {
+    display: flex;
+    gap: 18px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: var(--text-3);
+  }
+  .cmdk-foot kbd {
+    margin-right: 2px;
+  }
+  @media (max-width: 600px) {
+    .cmdk-foot {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { navigate } from "astro:transitions/client";
+  import type Fuse from "fuse.js";
+  import { toggleTheme } from "../scripts/theme";
+  import { copyText } from "../scripts/toast";
+
+  type Item = {
+    group: string;
+    title: string;
+    subtitle?: string;
+    icon: string;
+    url?: string;
+    external?: boolean;
+    download?: boolean;
+    action?: "theme" | "copy";
+    value?: string;
+    keywords?: string;
+  };
+  type Data = { items: Item[]; groups: Record<string, string>; i18n: { empty: string; done: string } };
+
+  const GROUP_ORDER = ["pages", "actions", "publications", "news"];
+  let fuse: Fuse<Item> | undefined;
+  let fuseFor: Data | undefined;
+  let results: Item[] = [];
+  let active = 0;
+
+  const $ = () => document.querySelector<HTMLDialogElement>("[data-cmdk]");
+
+  const dataCache = new WeakMap<HTMLDialogElement, Data>();
+
+  function readData(dialog: HTMLDialogElement): Data {
+    let data = dataCache.get(dialog);
+    if (!data) {
+      data = JSON.parse(dialog.querySelector("[data-cmdk-data]")!.textContent ?? "{}") as Data;
+      dataCache.set(dialog, data);
+    }
+    return data;
+  }
+
+  function icon(dialog: HTMLDialogElement, name: string): Node {
+    const tpl = dialog.querySelector<HTMLTemplateElement>(`template[data-cmdk-icon="${name}"]`);
+    return tpl ? tpl.content.cloneNode(true) : document.createTextNode("");
+  }
+
+  async function search(data: Data, query: string): Promise<Item[]> {
+    const q = query.trim();
+    if (!q) return data.items.filter((i) => i.group === "pages" || i.group === "actions");
+    if (!fuse || fuseFor !== data) {
+      const { default: FuseCtor } = await import("fuse.js");
+      fuse = new FuseCtor(data.items, {
+        keys: [
+          { name: "title", weight: 0.7 },
+          { name: "subtitle", weight: 0.15 },
+          { name: "keywords", weight: 0.15 },
+        ],
+        threshold: 0.38,
+        ignoreLocation: true,
+      });
+      fuseFor = data;
+    }
+    const found = fuse.search(q, { limit: 40 }).map((r) => r.item);
+    return GROUP_ORDER.flatMap((g) => found.filter((i) => i.group === g));
+  }
+
+  function render(dialog: HTMLDialogElement, data: Data) {
+    const list = dialog.querySelector<HTMLElement>("[data-cmdk-list]")!;
+    list.replaceChildren();
+    if (!results.length) {
+      const empty = document.createElement("div");
+      empty.className = "cmdk-empty";
+      empty.textContent = data.i18n.empty;
+      list.append(empty);
+      return;
+    }
+    let lastGroup = "";
+    results.forEach((item, i) => {
+      if (item.group !== lastGroup) {
+        lastGroup = item.group;
+        const h = document.createElement("div");
+        h.className = "cmdk-group";
+        h.textContent = data.groups[item.group] ?? item.group;
+        list.append(h);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cmdk-item";
+      btn.id = `cmdk-opt-${i}`;
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(i === active));
+      btn.dataset.index = String(i);
+
+      const ic = document.createElement("span");
+      ic.className = "cmdk-icon";
+      ic.append(icon(dialog, item.icon));
+
+      const text = document.createElement("span");
+      text.className = "cmdk-text";
+      const title = document.createElement("span");
+      title.className = "cmdk-title";
+      title.textContent = item.title;
+      text.append(title);
+      if (item.subtitle) {
+        const sub = document.createElement("span");
+        sub.className = "cmdk-sub";
+        sub.textContent = item.subtitle;
+        text.append(sub);
+      }
+      btn.append(ic, text);
+      if (item.external) {
+        const ext = document.createElement("span");
+        ext.className = "cmdk-ext";
+        ext.append(icon(dialog, "external"));
+        btn.append(ext);
+      }
+      list.append(btn);
+    });
+  }
+
+  function setActive(dialog: HTMLDialogElement, index: number) {
+    if (!results.length) return;
+    active = (index + results.length) % results.length;
+    dialog.querySelectorAll(".cmdk-item").forEach((el) => {
+      el.setAttribute("aria-selected", String(Number((el as HTMLElement).dataset.index) === active));
+    });
+    const el = dialog.querySelector<HTMLElement>(`#cmdk-opt-${active}`);
+    el?.scrollIntoView({ block: "nearest" });
+    dialog.querySelector("[data-cmdk-input]")?.setAttribute("aria-activedescendant", `cmdk-opt-${active}`);
+  }
+
+  async function update(dialog: HTMLDialogElement) {
+    const data = readData(dialog);
+    const input = dialog.querySelector<HTMLInputElement>("[data-cmdk-input]")!;
+    results = await search(data, input.value);
+    active = 0;
+    render(dialog, data);
+  }
+
+  function close(dialog: HTMLDialogElement) {
+    if (!dialog.open) return;
+    dialog.classList.add("is-closing");
+    dialog.classList.remove("is-open");
+    window.setTimeout(() => {
+      dialog.classList.remove("is-closing");
+      dialog.close();
+    }, 180);
+  }
+
+  async function open() {
+    const dialog = $();
+    if (!dialog || dialog.open) return;
+    const input = dialog.querySelector<HTMLInputElement>("[data-cmdk-input]")!;
+    input.value = "";
+    dialog.showModal();
+    requestAnimationFrame(() => dialog.classList.add("is-open"));
+    input.focus();
+    await update(dialog);
+  }
+
+  async function run(dialog: HTMLDialogElement, item: Item | undefined) {
+    if (!item) return;
+    const data = readData(dialog);
+    close(dialog);
+    if (item.action === "theme") {
+      window.setTimeout(toggleTheme, 200);
+    } else if (item.action === "copy" && item.value) {
+      copyText(item.value, data.i18n.done);
+    } else if (item.url) {
+      if (item.external) {
+        window.open(item.url, "_blank", "noopener");
+      } else if (item.download) {
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.download = "";
+        a.click();
+      } else {
+        navigate(item.url);
+      }
+    }
+  }
+
+  function bind() {
+    const dialog = $();
+    if (!dialog || dialog.dataset.bound) return;
+    dialog.dataset.bound = "1";
+    const input = dialog.querySelector<HTMLInputElement>("[data-cmdk-input]")!;
+
+    input.addEventListener("input", () => update(dialog));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActive(dialog, active + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActive(dialog, active - 1);
+      } else if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        run(dialog, results[active]);
+      }
+    });
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      close(dialog);
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) return close(dialog);
+      const btn = (e.target as Element).closest<HTMLElement>(".cmdk-item");
+      if (btn) run(dialog, results[Number(btn.dataset.index)]);
+    });
+    dialog.addEventListener("mousemove", (e) => {
+      const btn = (e.target as Element).closest<HTMLElement>(".cmdk-item");
+      if (btn && Number(btn.dataset.index) !== active) setActive(dialog, Number(btn.dataset.index));
+    });
+  }
+
+  document.addEventListener("astro:page-load", bind);
+
+  document.addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement;
+    const typing = target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      const dialog = $();
+      if (dialog?.open) close(dialog);
+      else open();
+    } else if (e.key === "/" && !typing) {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as Element).closest("[data-cmdk-open]")) open();
+  });
+</script>

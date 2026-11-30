@@ -1,0 +1,84 @@
+---
+import Seal from "./Seal.astro";
+import Icon from "./Icon.astro";
+import { formatDate, pick, useT, type Lang } from "../i18n";
+import { profile, socialLinks } from "../lib/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const now = new Date();
+---
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <Seal size={22} />
+      <span>© {now.getFullYear()} {pick(profile.name, lang)}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <span class="place">{t("footer.place")}</span>
+    </div>
+    <div class="footer-meta">
+      <span>{t("footer.updated")} {formatDate(now, lang)}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <a href="https://astro.build" target="_blank" rel="noopener">{t("footer.built")}</a>
+    </div>
+    <div class="footer-social">
+      {
+        socialLinks.map(({ kind, url, label }) => (
+          <a href={url} target="_blank" rel="noopener" aria-label={label} title={label}>
+            <Icon name={kind} size={16} />
+          </a>
+        ))
+      }
+      <a href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" size={16} /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 28px 36px;
+    font-size: 0.75rem;
+    color: var(--text-3);
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+  .footer-brand,
+  .footer-meta,
+  .footer-social {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .footer-brand {
+    color: var(--text-2);
+  }
+  .place {
+    font-family: var(--font-serif);
+    letter-spacing: 0.08em;
+  }
+  .footer a {
+    transition: color 0.25s var(--ease);
+  }
+  .footer a:hover {
+    color: var(--text);
+  }
+  .footer-social {
+    gap: 14px;
+  }
+  @media (max-width: 720px) {
+    .footer-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

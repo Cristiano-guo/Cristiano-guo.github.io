@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { langPaths, useT, type Lang } from "../../i18n";
+import { getProjects } from "../../lib/data";
+
+// The page only exists once there is at least one published project.
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.length ? langPaths() : [];
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const projects = await getProjects();
+---
+
+<BaseLayout lang={lang} title={t("projects.title")}>
+  <PageHead eyebrow={t("nav.projects")} title={t("projects.title")} lead={t("projects.lead")} />
+  <div class:list={["wrap list", { "grid-2": projects.length > 1 }]}>
+    {projects.map((p, i) => <ProjectCard project={p} lang={lang} index={i} wide={projects.length === 1} />)}
+  </div>
+</BaseLayout>
+
+<style>
+  .list {
+    padding-bottom: clamp(96px, 12vw, 160px);
+  }
+</style>

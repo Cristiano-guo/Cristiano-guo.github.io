@@ -1,0 +1,395 @@
+---
+import { HORIZON, SCENE_H, SCENE_W, pagodaPath, peak, ridge, stars } from "../lib/landscape";
+import { href, pick, useT, withBase, type Lang } from "../i18n";
+import { profile } from "../lib/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const layers = [
+  { id: 1, depth: 0.2, reflect: 0.16, r: ridge({ seed: 11, base: 300, amp: 150, freqs: [1.2, 2.9, 6.3], sharpness: 1.5 }) },
+  { id: 2, depth: 0.4, reflect: 0.2, r: ridge({ seed: 23, base: 318, amp: 108, freqs: [1.8, 4.1, 8.7], sharpness: 1.35 }) },
+  { id: 3, depth: 0.65, reflect: 0.24, r: ridge({ seed: 37, base: 334, amp: 74, freqs: [2.4, 5.2, 11], openCenter: 0.3 }) },
+  { id: 4, depth: 1, reflect: 0.3, r: ridge({ seed: 53, base: 352, amp: 64, freqs: [3, 7, 15], openCenter: 0.95 }) },
+];
+
+const pagodaSpot = peak(layers[2].r, 0.16, 0.3);
+const pagoda = {
+  d: pagodaPath(),
+  left: (pagodaSpot.x / SCENE_W) * 100,
+  top: ((pagodaSpot.y + 3) / SCENE_H) * 100,
+};
+const horizonPct = (HORIZON / SCENE_H) * 100;
+const starField = stars(70);
+const name = pick(profile.name, lang);
+---
+
+<section class="hero" data-hero aria-label={name}>
+  <div class="sky" aria-hidden="true">
+    <svg class="stars" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+      {
+        starField.map((s) => (
+          <circle
+            cx={s.x}
+            cy={s.y}
+            r={s.r * 0.12}
+            fill="#fff"
+            opacity={s.o}
+            class:list={{ twinkle: s.twinkle }}
+            style={`animation-delay:${s.delay.toFixed(2)}s`}
+          />
+        ))
+      }
+    </svg>
+  </div>
+
+  <div class="hero-content wrap">
+    <p class="hero-role hero-in" style="--i:0">{pick(profile.role, lang)}</p>
+    <h1 class="hero-name hero-in" style="--i:1">{name}</h1>
+    <p class="hero-headline hero-in" style="--i:2"><span class="grad-text">{pick(profile.headline, lang)}</span></p>
+    <div class="hero-ctas hero-in" style="--i:3">
+      <a href={href(lang, "/publications")} class="btn btn-primary">{t("hero.cta.pubs")}</a>
+      {profile.cv && <a href={withBase(profile.cv)} class="link-chevron" download>{t("hero.cta.cv")}</a>}
+    </div>
+  </div>
+
+  <div class="scene" data-scene aria-hidden="true" style={`--horizon:${horizonPct}%`}>
+    <div class="orb" data-depth="0.12"></div>
+    <div class="water"></div>
+    <div class="orb-reflection"></div>
+
+    <svg class="defs" width="0" height="0">
+      <defs>
+        <linearGradient id="reflect-fade" x1="0" y1={HORIZON} x2="0" y2={SCENE_H} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff" />
+          <stop offset="0.85" stop-color="#000" />
+        </linearGradient>
+        <mask id="reflect-mask" maskUnits="userSpaceOnUse" x="0" y={HORIZON} width={SCENE_W} height={SCENE_H - HORIZON}>
+          <rect x="0" y={HORIZON} width={SCENE_W} height={SCENE_H - HORIZON} fill="url(#reflect-fade)" />
+        </mask>
+        <filter id="ripple" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.002 0.09" numOctaves="1" seed="3" />
+          <feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        {
+          layers.map((l) => (
+            <linearGradient id={`hill-${l.id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style={`stop-color:var(--mtn-${l.id})`} />
+              <stop offset="0.62" style={`stop-color:var(--mtn-${l.id})`} />
+              <stop offset="1" style="stop-color:var(--sky-bottom)" />
+            </linearGradient>
+          ))
+        }
+      </defs>
+    </svg>
+
+    {
+      layers.map((l) => (
+        <div class={`layer layer-${l.id}`} data-depth={l.depth} style={`--li:${l.id}`}>
+          <svg class="hill" viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} preserveAspectRatio="none">
+            <path d={l.r.d} fill={`url(#hill-${l.id})`} />
+            <g mask="url(#reflect-mask)" opacity={l.reflect}>
+              <g filter="url(#ripple)">
+                <path d={l.r.d} fill={`url(#hill-${l.id})`} transform={`matrix(1 0 0 -1 0 ${HORIZON * 2})`} />
+              </g>
+            </g>
+          </svg>
+          {l.id === 3 && (
+            <svg class="pagoda" viewBox="0 0 40 100" style={`left:${pagoda.left}%;top:${pagoda.top}%`}>
+              <path d={pagoda.d} />
+            </svg>
+          )}
+        </div>
+      ))
+    }
+
+    <div class="horizon-line"></div>
+    <canvas class="helix" data-helix></canvas>
+  </div>
+
+  <a href="#about" class="scroll-cue hero-in" style="--i:5" aria-label={t("hero.scroll")}>
+    <span></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 680px;
+    max-height: 1100px;
+    margin-top: calc(-1 * var(--nav-h));
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-bottom) 70%);
+  }
+
+  /* Sky */
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: var(--stars-opacity);
+    transition: opacity 0.8s var(--ease);
+  }
+  .stars :global(.twinkle) {
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.1;
+    }
+  }
+
+  /* Content */
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding-top: calc(var(--nav-h) + clamp(56px, 13vh, 150px));
+    text-align: center;
+  }
+  .hero-role {
+    margin: 0 0 14px;
+    font-size: clamp(0.95rem, 1.6vw, 1.1875rem);
+    font-weight: 500;
+    color: var(--text-2);
+    letter-spacing: -0.005em;
+  }
+  .hero-name {
+    margin: 0;
+    font-size: var(--fs-hero);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  :global(html[lang="zh-CN"]) .hero-name {
+    letter-spacing: 0.02em;
+  }
+  :global(html[lang="zh-CN"]) .hero-headline {
+    margin-top: 26px;
+  }
+  .hero-headline {
+    margin: 18px auto 0;
+    max-width: 24ch;
+    text-wrap: balance;
+    font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .hero-ctas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 34px;
+    flex-wrap: wrap;
+  }
+  .hero-ctas .link-chevron {
+    font-size: 1.0625rem;
+  }
+
+  /* Keynote-style title reveal */
+  :global(.js) .hero-in {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(18px);
+    animation: hero-in 1.2s var(--ease-out) forwards;
+    animation-delay: calc(0.15s + var(--i) * 0.14s);
+  }
+  @keyframes hero-in {
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+    }
+  }
+
+  /* Scene */
+  .scene {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 52%;
+    min-height: 300px;
+    pointer-events: none;
+    container-type: size;
+  }
+  .scene::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 22%;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    z-index: 5;
+  }
+  .defs {
+    position: absolute;
+  }
+
+  .orb {
+    position: absolute;
+    left: 70%;
+    top: calc(var(--horizon) - clamp(190px, 27vw, 360px));
+    width: clamp(160px, 22vw, 320px);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    background: var(--orb);
+    border-radius: 50%;
+  }
+  .orb::after {
+    content: "";
+    position: absolute;
+    inset: 37%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%);
+    opacity: 0.6;
+  }
+  [data-theme="dark"] .orb::after {
+    opacity: 1;
+  }
+
+  .water {
+    position: absolute;
+    inset: var(--horizon) 0 0 0;
+    background: linear-gradient(to bottom, var(--water), var(--bg));
+  }
+  .orb-reflection {
+    position: absolute;
+    left: 70%;
+    top: var(--horizon);
+    width: clamp(60px, 9vw, 130px);
+    height: 32%;
+    translate: -50% 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255, 236, 230, 0.75), transparent 70%);
+    filter: blur(6px);
+    opacity: 0.55;
+    animation: shimmer 6s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  [data-theme="dark"] .orb-reflection {
+    background: radial-gradient(ellipse at 50% 0%, rgba(236, 240, 232, 0.6), transparent 70%);
+  }
+  @keyframes shimmer {
+    50% {
+      transform: scaleX(1.25) scaleY(0.92);
+      opacity: 0.4;
+    }
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0 -4%;
+    will-change: transform;
+  }
+  .hill {
+    width: 100%;
+    height: 100%;
+  }
+  :global(.js) .layer {
+    opacity: 0;
+    animation: rise 1.6s var(--ease-out) forwards;
+    animation-delay: calc(0.25s + var(--li) * 0.12s);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  .pagoda {
+    position: absolute;
+    height: 15cqh;
+    width: 6cqh;
+    translate: -50% -100%;
+    fill: var(--mtn-3);
+  }
+
+  .horizon-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--horizon);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0.5) 70%, transparent);
+    opacity: 0.6;
+  }
+  [data-theme="dark"] .horizon-line {
+    opacity: 0.12;
+  }
+
+  .helix {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--horizon);
+    bottom: 0;
+    width: 100%;
+    height: calc(100% - var(--horizon));
+    z-index: 4;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 6;
+    translate: -50% 0;
+    width: 22px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1.5px solid var(--text-3);
+    opacity: 0.7;
+  }
+  .scroll-cue span {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 3px;
+    height: 7px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--text-2);
+    animation: cue 2s var(--ease) infinite;
+  }
+  @keyframes cue {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .scene {
+      height: 46%;
+    }
+    .scroll-cue {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initHero } from "../scripts/hero";
+  document.addEventListener("astro:page-load", initHero);
+</script>

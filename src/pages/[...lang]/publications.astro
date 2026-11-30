@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import PubCard from "../../components/PubCard.astro";
+import { langPaths, useT, type Lang } from "../../i18n";
+import { publicationsByYear } from "../../lib/publications";
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const groups = publicationsByYear();
+---
+
+<BaseLayout lang={lang} title={t("pubs.pageTitle")}>
+  <PageHead eyebrow={t("pubs.eyebrow")} title={t("pubs.pageTitle")} lead={t("pubs.pageLead")} />
+  <div class="wrap years">
+    {
+      groups.map(([year, pubs]) => (
+        <section class="year-group" aria-label={year}>
+          <h2 class="year grad-text">{year}</h2>
+          <div class="stack">
+            {pubs.map((p, i) => (
+              <PubCard pub={p} lang={lang} index={i} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .years {
+    padding-bottom: clamp(96px, 12vw, 160px);
+  }
+  .year-group {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 32px;
+    padding-top: 24px;
+  }
+  .year-group + .year-group {
+    margin-top: 48px;
+  }
+  .year {
+    position: sticky;
+    top: calc(var(--nav-h) + 24px);
+    align-self: start;
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  @media (max-width: 860px) {
+    .year-group {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .year {
+      position: static;
+      font-size: 2rem;
+    }
+  }
+</style>

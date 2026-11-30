@@ -1,0 +1,310 @@
+---
+import Icon from "./Icon.astro";
+import Seal from "./Seal.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { href, otherLang, pick, switchLangHref, useT, type Lang } from "../i18n";
+import { profile } from "../lib/data";
+
+interface Props {
+  lang: Lang;
+  hasProjects: boolean;
+  hasBlog: boolean;
+}
+const { lang, hasProjects, hasBlog } = Astro.props;
+const t = useT(lang);
+
+const links = [
+  { label: t("nav.about"), url: href(lang, "/#about"), match: null },
+  { label: t("nav.publications"), url: href(lang, "/publications"), match: "/publications" },
+  { label: t("nav.news"), url: href(lang, "/news"), match: "/news" },
+  ...(hasProjects ? [{ label: t("nav.projects"), url: href(lang, "/projects"), match: "/projects" }] : []),
+  ...(hasBlog ? [{ label: t("nav.blog"), url: href(lang, "/blog"), match: "/blog" }] : []),
+  { label: t("nav.cv"), url: href(lang, "/cv"), match: "/cv" },
+];
+
+const path = Astro.url.pathname.replace(/\/$/, "");
+const isActive = (m: string | null) => m !== null && (path.endsWith(m) || path.includes(`${m}/`));
+const name = pick(profile.name, lang);
+---
+
+<header class="nav" data-nav>
+  <div class="nav-inner">
+    <a href={href(lang, "/")} class="brand" aria-label={t("nav.home")}>
+      <Seal size={26} />
+      <span class="brand-name">{name}</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      {
+        links.map((l) => (
+          <a href={l.url} class:list={["nav-link", { active: isActive(l.match) }]} aria-current={isActive(l.match) ? "page" : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="cmdk-trigger" data-cmdk-open aria-label={t("nav.search")}>
+        <Icon name="search" size={15} />
+        <span class="cmdk-hint"><kbd data-cmdk-key>⌘K</kbd></span>
+      </button>
+      <a
+        href={switchLangHref(Astro.url.pathname, otherLang(lang))}
+        class="icon-btn lang-btn"
+        hreflang={otherLang(lang) === "zh" ? "zh-CN" : "en"}
+        aria-label={t("lang.switchLabel")}
+        title={t("lang.switchLabel")}
+        data-lang-switch
+      >
+        {t("lang.switch")}
+      </a>
+      <ThemeToggle lang={lang} />
+      <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-label={t("nav.menu")}>
+        <Icon name="menu" class="menu-open" />
+        <Icon name="close" class="menu-close" />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" data-mobile-menu>
+    {
+      links.map((l, i) => (
+        <a href={l.url} class="mobile-link" style={`--i:${i}`}>
+          {l.label}
+        </a>
+      ))
+    }
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--nav-h);
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.4s var(--ease), background-color 0.4s var(--ease);
+  }
+  .nav[data-scrolled] {
+    border-bottom-color: var(--line);
+  }
+
+  .nav-inner {
+    height: 100%;
+    max-width: calc(var(--max-w) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  .brand :global(.seal) {
+    transition: transform 0.5s var(--ease-out);
+  }
+  .brand:hover :global(.seal) {
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .nav-link {
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    padding: 6px 12px;
+    border-radius: 980px;
+    transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+  }
+  .nav-link:hover {
+    color: var(--text);
+  }
+  .nav-link.active {
+    color: var(--text);
+    background: var(--bg-soft);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav :global(.icon-btn) {
+    display: inline-grid;
+    place-items: center;
+    min-width: 32px;
+    height: 32px;
+    padding-inline: 6px;
+    border-radius: 980px;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+  }
+  .nav :global(.icon-btn:hover) {
+    color: var(--text);
+    background: var(--bg-soft);
+  }
+
+  .cmdk-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 6px 0 12px;
+    border-radius: 980px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+  }
+  .cmdk-trigger:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  .cmdk-trigger kbd {
+    border: 0;
+    background: var(--bg-soft);
+    padding: 2px 7px;
+    border-radius: 980px;
+  }
+
+  .menu-btn {
+    display: none !important;
+  }
+  .menu-btn :global(.menu-close) {
+    display: none;
+  }
+  .nav[data-open] .menu-btn :global(.menu-open) {
+    display: none;
+  }
+  .nav[data-open] .menu-btn :global(.menu-close) {
+    display: block;
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-actions {
+      margin-left: auto;
+    }
+    .brand-name {
+      display: none;
+    }
+    .menu-btn {
+      display: inline-grid !important;
+    }
+    .cmdk-hint {
+      display: none;
+    }
+    .cmdk-trigger {
+      padding: 0;
+      width: 32px;
+      justify-content: center;
+      border: 0;
+    }
+    .mobile-menu {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: var(--nav-h) 0 auto 0;
+      padding: 12px var(--gutter) 32px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0s linear 0.35s;
+    }
+    .nav[data-open] .mobile-menu {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+    .mobile-link {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      padding: 8px 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.4s var(--ease) calc(var(--i) * 40ms), transform 0.4s var(--ease) calc(var(--i) * 40ms);
+    }
+    .nav[data-open] .mobile-link {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function init() {
+    cleanup?.();
+    const nav = document.querySelector<HTMLElement>("[data-nav]");
+    if (!nav) return;
+    const toggle = nav.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+
+    const onScroll = () => nav.toggleAttribute("data-scrolled", window.scrollY > 8);
+    const setOpen = (open: boolean) => {
+      nav.toggleAttribute("data-open", open);
+      toggle?.setAttribute("aria-expanded", String(open));
+    };
+    const onToggle = () => setOpen(!nav.hasAttribute("data-open"));
+    const onMenuClick = (e: Event) => {
+      if ((e.target as Element).closest("a")) setOpen(false);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    toggle?.addEventListener("click", onToggle);
+    nav.addEventListener("click", onMenuClick);
+
+    // Show Ctrl K instead of ⌘K on non-Apple platforms.
+    if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+      nav.querySelectorAll("[data-cmdk-key]").forEach((el) => (el.textContent = "Ctrl K"));
+    }
+
+    // Keep the current hash when switching language.
+    nav.querySelector<HTMLAnchorElement>("[data-lang-switch]")?.addEventListener("click", (e) => {
+      const a = e.currentTarget as HTMLAnchorElement;
+      if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+    });
+
+    cleanup = () => {
+      window.removeEventListener("scroll", onScroll);
+      toggle?.removeEventListener("click", onToggle);
+      nav.removeEventListener("click", onMenuClick);
+    };
+  }
+
+  document.addEventListener("astro:page-load", init);
+</script>

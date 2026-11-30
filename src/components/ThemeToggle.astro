@@ -1,0 +1,46 @@
+---
+import Icon from "./Icon.astro";
+import { useT, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const t = useT(Astro.props.lang);
+const labels = { light: t("theme.light"), dark: t("theme.dark"), system: t("theme.system") };
+---
+
+<button
+  type="button"
+  class="theme-toggle icon-btn"
+  data-theme-toggle
+  data-labels={JSON.stringify(labels)}
+  aria-label={t("theme.toggle")}
+  title={t("theme.toggle")}
+>
+  <Icon name="sun" class="tt-icon tt-light" />
+  <Icon name="moon" class="tt-icon tt-dark" />
+  <Icon name="auto" class="tt-icon tt-system" />
+</button>
+
+<style>
+  .theme-toggle :global(.tt-icon) {
+    display: none;
+  }
+  :global([data-theme-pref="light"]) .theme-toggle :global(.tt-light),
+  :global([data-theme-pref="dark"]) .theme-toggle :global(.tt-dark),
+  :global([data-theme-pref="system"]) .theme-toggle :global(.tt-system) {
+    display: block;
+  }
+</style>
+
+<script>
+  import { cycleTheme } from "../scripts/theme";
+
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as Element | null)?.closest<HTMLElement>("[data-theme-toggle]");
+    if (!btn) return;
+    const pref = cycleTheme(e);
+    const labels = JSON.parse(btn.dataset.labels ?? "{}");
+    btn.title = labels[pref] ?? pref;
+  });
+</script>

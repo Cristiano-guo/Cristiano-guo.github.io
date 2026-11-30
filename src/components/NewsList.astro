@@ -1,0 +1,59 @@
+---
+import { formatDate, pick, type Lang } from "../i18n";
+import type { NewsItem } from "../lib/data";
+import { inlineMd } from "../lib/markdown";
+
+interface Props {
+  lang: Lang;
+  items: NewsItem[];
+}
+const { lang, items } = Astro.props;
+---
+
+<ol class="news-list">
+  {
+    items.map((n, i) => (
+      <li id={n.date} data-reveal style={`--d:${Math.min(i, 6) * 0.05}s`}>
+        <time datetime={n.date}>{formatDate(n.date, lang)}</time>
+        <p class="prose-inline" set:html={inlineMd(pick(n, lang), lang)} />
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .news-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  li {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 24px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--nav-h) + 24px);
+  }
+  li:target {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
+  }
+  time {
+    font-size: 0.9375rem;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+  }
+  p {
+    margin: 0;
+    font-size: 1.0625rem;
+    color: var(--text);
+  }
+  @media (max-width: 640px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+</style>

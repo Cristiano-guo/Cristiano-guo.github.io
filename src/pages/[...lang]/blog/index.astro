@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageHead from "../../../components/PageHead.astro";
+import { formatDate, href, langPaths, useT, type Lang } from "../../../i18n";
+import { getPosts } from "../../../lib/data";
+
+// The page only exists once there is at least one published post.
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.length ? langPaths() : [];
+}
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const posts = await getPosts();
+---
+
+<BaseLayout lang={lang} title={t("blog.title")}>
+  <PageHead eyebrow={t("nav.blog")} title={t("blog.title")} lead={t("blog.lead")} />
+  <ol class="wrap posts">
+    {
+      posts.map((p, i) => (
+        <li data-reveal style={`--d:${Math.min(i, 5) * 0.05}s`}>
+          <a href={href(lang, `/blog/${p.id}`)} class="post">
+            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date, lang)}</time>
+            <div>
+              <h2>{p.data.title}</h2>
+              {p.data.description && <p>{p.data.description}</p>}
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0 auto;
+    padding-bottom: clamp(96px, 12vw, 160px);
+  }
+  .post {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  li:first-child .post {
+    border-top: 1px solid var(--line);
+  }
+  time {
+    color: var(--text-3);
+    font-size: 0.9375rem;
+    padding-top: 4px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transition: color 0.25s var(--ease);
+  }
+  .post:hover h2 {
+    color: var(--accent);
+  }
+  p {
+    margin: 6px 0 0;
+    color: var(--text-2);
+  }
+  @media (max-width: 640px) {
+    .post {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>

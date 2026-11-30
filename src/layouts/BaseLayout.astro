@@ -1,0 +1,111 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import ThemeScript from "../components/ThemeScript.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import { LANGS, pick, switchLangHref, withBase, type Lang } from "../i18n";
+import { getPosts, getProjects, profile, socialLinks } from "../lib/data";
+import { stripMd } from "../lib/markdown";
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  /** Social preview image, site-root path. */
+  image?: string;
+}
+
+const { lang, title, description, image } = Astro.props;
+const ogImage = image ? new URL(withBase(image), Astro.site).toString() : undefined;
+const name = pick(profile.name, lang);
+const pageTitle = title ? `${title} · ${name}` : `${name} — ${pick(profile.role, lang)}`;
+const desc = description ?? stripMd(pick(profile.bio, lang)).slice(0, 160);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const [projects, posts] = await Promise.all([getProjects(), getPosts()]);
+const hasProjects = projects.length > 0;
+const hasBlog = posts.length > 0;
+
+const personLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name.en,
+  alternateName: profile.name.zh,
+  email: `mailto:${profile.email}`,
+  url: Astro.site?.toString(),
+  image: new URL(withBase(profile.avatar), Astro.site).toString(),
+  jobTitle: pick(profile.role, "en"),
+  affiliation: { "@type": "CollegeOrUniversity", name: "Westlake University" },
+  sameAs: socialLinks.map((l) => l.url),
+};
+---
+
+<!doctype html>
+<html lang={lang === "zh" ? "zh-CN" : "en"} data-theme="light" data-theme-pref="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {
+      LANGS.map((l) => (
+        <link rel="alternate" hreflang={l === "zh" ? "zh-CN" : "en"} href={new URL(switchLangHref(Astro.url.pathname, l), Astro.site)} />
+      ))
+    }
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personLd).replace(/</g, "\\u003c")} />
+    <slot name="head" />
+
+    <ThemeScript />
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">{lang === "zh" ? "跳到正文" : "Skip to content"}</a>
+    <Nav lang={lang} hasProjects={hasProjects} hasBlog={hasBlog} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <CommandPalette lang={lang} hasProjects={hasProjects} hasBlog={hasBlog} posts={posts} projects={projects} />
+
+    <script>
+      import { initReveal } from "../scripts/reveal";
+      document.addEventListener("astro:page-load", initReveal);
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 980px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.875rem;
+  }
+  .skip-link:focus {
+    top: 10px;
+  }
+  main {
+    padding-top: var(--nav-h);
+  }
+</style>

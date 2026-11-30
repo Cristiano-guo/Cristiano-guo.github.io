@@ -1,0 +1,61 @@
+---
+import { ridge, SCENE_W, HORIZON } from "../lib/landscape";
+
+interface Props {
+  seed?: number;
+  class?: string;
+}
+const { seed = 71, class: cls } = Astro.props;
+
+// A single brush-like ridge line, drawn when it scrolls into view.
+const far = ridge({ seed, base: 300, amp: 120, freqs: [1.4, 3.3, 7.1], sharpness: 1.4 });
+const near = ridge({ seed: seed + 9, base: 330, amp: 70, freqs: [2.2, 5.4, 10], openCenter: 0.6 });
+const line = (d: string) => d.replace(/^M0 \d+ L/, "M").replace(/ L\d+ \d+ Z$/, "");
+---
+
+<svg
+  class:list={["ink", cls]}
+  viewBox={`0 140 ${SCENE_W} ${HORIZON - 120}`}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  data-reveal
+>
+  <path d={line(far.d)} class="ink-far" pathLength="1" />
+  <path d={line(near.d)} class="ink-near" pathLength="1" />
+</svg>
+
+<style>
+  .ink {
+    width: 100%;
+    height: clamp(80px, 12vw, 160px);
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .ink-far {
+    stroke: var(--text-3);
+    stroke-width: 1;
+    opacity: 0.45;
+  }
+  .ink-near {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    opacity: 0.8;
+  }
+  :global(.js) .ink path {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2.4s var(--ease-out);
+  }
+  :global(.js) .ink-near {
+    transition-delay: 0.3s !important;
+  }
+  :global(.js) .ink:global(.is-visible) path {
+    stroke-dashoffset: 0;
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/Hero.astro";
+import About from "../../components/About.astro";
+import NewsList from "../../components/NewsList.astro";
+import PubCard from "../../components/PubCard.astro";
+import Timeline from "../../components/Timeline.astro";
+import Awards from "../../components/Awards.astro";
+import Contact from "../../components/Contact.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { href, langPaths, useT, type Lang } from "../../i18n";
+import { awards, getProjects, news, timeline } from "../../lib/data";
+import { publications, selectedPublications } from "../../lib/publications";
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+
+const featured = selectedPublications.length ? selectedPublications : publications.slice(0, 3);
+const projects = (await getProjects()).slice(0, 4);
+---
+
+<BaseLayout lang={lang}>
+  <Hero lang={lang} />
+  <About lang={lang} />
+
+  {
+    news.length > 0 && (
+      <section id="news" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow" data-reveal>{t("news.eyebrow")}</span>
+              <h2 class="h2" data-reveal style="--d:.06s">{t("news.title")}</h2>
+            </div>
+            {news.length > 5 && <a href={href(lang, "/news")} class="link-chevron" data-reveal>{t("news.all")}</a>}
+          </div>
+          <NewsList lang={lang} items={news.slice(0, 5)} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    featured.length > 0 && (
+      <section id="publications" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow" data-reveal>{t("pubs.eyebrow")}</span>
+              <h2 class="h2" data-reveal style="--d:.06s">{t("pubs.title")}</h2>
+            </div>
+            <a href={href(lang, "/publications")} class="link-chevron" data-reveal>{t("pubs.all")}</a>
+          </div>
+          <div class="stack">
+            {featured.map((p, i) => <PubCard pub={p} lang={lang} index={i} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    projects.length > 0 && (
+      <section id="projects" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow" data-reveal>{t("nav.projects")}</span>
+              <h2 class="h2" data-reveal style="--d:.06s">{t("projects.lead")}</h2>
+            </div>
+            <a href={href(lang, "/projects")} class="link-chevron" data-reveal>{t("nav.projects")}</a>
+          </div>
+          <div class:list={{ "grid-2": projects.length > 1 }}>
+            {projects.map((p, i) => <ProjectCard project={p} lang={lang} index={i} wide={projects.length === 1} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    timeline.length > 0 && (
+      <section id="journey" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow" data-reveal>{t("journey.eyebrow")}</span>
+              <h2 class="h2" data-reveal style="--d:.06s">{t("journey.title")}</h2>
+            </div>
+          </div>
+          <Timeline lang={lang} items={timeline} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    awards.length > 0 && (
+      <section id="awards" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow" data-reveal>{t("awards.eyebrow")}</span>
+              <h2 class="h2" data-reveal style="--d:.06s">{t("awards.title")}</h2>
+            </div>
+          </div>
+          <Awards lang={lang} items={awards} />
+        </div>
+      </section>
+    )
+  }
+
+  <Contact lang={lang} />
+</BaseLayout>

@@ -1,0 +1,281 @@
+---
+import Icon from "../Icon.astro";
+import type { Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === "zh";
+
+const modes = [
+  {
+    id: "static",
+    name: zh ? "静态融合" : "Static merging",
+    swatch: "var(--accent)",
+    caption: zh
+      ? "Task Arithmetic、TIES 等方法以非负且和为 1 的权重组合专家：无论怎样调权重，结果都落在专家的凸包里（定理 1）。最好的情况，也只是停在凸包的边界上。"
+      : "Task Arithmetic, TIES and friends combine experts with non-negative weights that sum to one. Whatever the weights, the result stays inside the experts’ convex hull (Theorem 1) — at best, on its boundary.",
+  },
+  {
+    id: "swarms",
+    name: "Model Swarms",
+    swatch: "#4f7cff",
+    caption: zh
+      ? "粒子群在凸包内初始化，并以仿射组合更新（定理 2–3）。“远离最差解”的负系数让粒子越过凸包，但它们永远离不开专家张成的仿射包——这里就是那条虚线。"
+      : "Particles start inside the convex hull and move by affine combinations (Theorems 2–3). The negative pull from the global worst lets them leave the hull — but never the affine hull spanned by the experts: the dashed line.",
+  },
+  {
+    id: "mergevolve",
+    name: "MERGEvolve",
+    swatch: "var(--accent-2)",
+    caption: zh
+      ? "先按效用加权融合专家，得到初始点 θ⁽⁰⁾（式 1）；再采样高斯扰动、按排名效用加权更新（式 2、式 11）。随机噪声不受专家子空间约束，搜索因此走出仿射包，抵达 θ*（定理 5）。"
+      : "Experts are merged with utility weights into θ⁽⁰⁾ (Eq. 1). Gaussian perturbations, weighted by rank-based utilities (Eqs. 2 & 11), are not tied to the experts’ subspace — so the search leaves the affine hull and reaches θ* (Theorem 5).",
+  },
+];
+---
+
+<figure
+  class="space"
+  data-search-space
+  data-label-convex={zh ? "凸包" : "convex hull"}
+  data-label-affine={zh ? "仿射包" : "affine hull"}
+>
+  <div class="bar">
+    <div class="seg" role="tablist" aria-label={zh ? "选择方法" : "Choose a method"}>
+      {
+        modes.map((m, i) => (
+          <button type="button" role="tab" data-mode={m.id} aria-selected={i === 0 ? "true" : "false"}>
+            <i style={`background:${m.swatch}`} />
+            {m.name}
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="replay" data-replay aria-label={zh ? "重播" : "Replay"}>
+      <Icon name="replay" size={16} />
+    </button>
+  </div>
+
+  <div class="stage">
+    <canvas aria-label={zh ? "三种方法在二维玩具参数空间中的搜索过程" : "Search trajectories of three methods in a 2-D toy parameter space"} role="img"></canvas>
+  </div>
+
+  <div class="foot">
+    <div class="captions" aria-live="polite">
+      {
+        modes.map((m, i) => (
+          <p data-caption={m.id} hidden={i !== 0}>
+            {m.caption}
+          </p>
+        ))
+      }
+    </div>
+    <div class="scores">
+      <span class="scores-title">{zh ? "到达的性能（相对 θ*）" : "Performance reached (vs. θ*)"}</span>
+      {
+        modes.map((m) => (
+          <div class="score" data-score={m.id}>
+            <span class="name">{m.name}</span>
+            <span class="track">
+              <span class="fill" style={`background:${m.swatch}`} />
+            </span>
+            <output>—</output>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption>
+    {
+      zh
+        ? "示意性的二维玩具问题。真实场景中 d ≫ M，M 个专家只张成参数空间里一个很薄的 (M−1) 维仿射子空间，在二维中它就是一条直线。地形与最优点为人工构造；MERGEvolve 的轨迹由论文中的更新规则实时计算得到。"
+        : "Illustrative 2-D toy. In practice d ≫ M, so M experts span only a thin (M−1)-dimensional affine subspace of parameter space — in 2-D, a line. The landscape is synthetic; the MERGEvolve trajectory is computed with the paper’s actual update rule."
+    }
+  </figcaption>
+</figure>
+
+<script>
+  import "../../scripts/search-space";
+</script>
+
+<style>
+  .space {
+    margin: 0;
+    padding: clamp(14px, 2.4vw, 22px);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 980px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seg button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 980px;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+  .seg button i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .seg button[aria-selected="true"] {
+    background: var(--bg-elev);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  [data-theme="dark"] .seg button[aria-selected="true"] {
+    background: #2c2c2e;
+  }
+  .replay {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition:
+      color 0.25s var(--ease),
+      transform 0.5s var(--ease-out);
+  }
+  .replay:hover {
+    color: var(--accent);
+    transform: rotate(-120deg);
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 17 / 10;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg-soft);
+  }
+  .stage canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .foot {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(20px, 4vw, 40px);
+    margin-top: 18px;
+    align-items: start;
+  }
+  .captions p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .scores {
+    display: grid;
+    gap: 8px;
+  }
+  .scores-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+  }
+  .score {
+    display: grid;
+    grid-template-columns: 7.5em 1fr 3em;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8125rem;
+  }
+  .score .name {
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .track {
+    height: 6px;
+    border-radius: 980px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1s var(--ease-out);
+  }
+  .score[data-done] .fill {
+    transform: scaleX(var(--v, 0));
+  }
+  .score output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--text);
+  }
+  figcaption {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 720px) {
+    .seg {
+      flex: 1;
+    }
+    .seg button {
+      flex: 1;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 6px;
+      font-size: 0.75rem;
+    }
+    .seg button i {
+      display: none;
+    }
+    .stage {
+      aspect-ratio: 4 / 3;
+    }
+    .foot {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
