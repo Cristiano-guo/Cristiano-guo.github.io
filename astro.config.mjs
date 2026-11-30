@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // 部署到 https://<username>.github.io 时只需修改 SITE；
 // 若部署到项目仓库（https://<username>.github.io/<repo>），再把 BASE 设为 "/<repo>"。
-const SITE = process.env.SITE ?? "https://your-username.github.io";
+const SITE = process.env.SITE ?? "https://cristiano-guo.github.io";
 const BASE = process.env.BASE ?? "/";
 
 export default defineConfig({
