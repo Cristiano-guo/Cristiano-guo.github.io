@@ -5,10 +5,10 @@
 
 name:
   en: Yuchen Guo
-  zh: 你的名字
+  zh: 郭宇辰
 
 # 印章里显示的字（建议 1 个或 2-4 个汉字，例如姓氏）
-seal: 名
+seal: 郭
 
 # BibTeX 中你的署名写法，用于在作者列表中自动加粗
 bibNames:
