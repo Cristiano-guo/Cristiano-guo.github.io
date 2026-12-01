@@ -3,7 +3,7 @@
     <mask id="m">
       <rect width="100" height="100" fill="#fff"/>
       <text x="50" y="52" font-size="62" font-weight="700" text-anchor="middle" dominant-baseline="central"
-        font-family="Songti SC, Noto Serif SC, STSong, serif" fill="#000"></text>
+        font-family="Songti SC, Noto Serif SC, STSong, serif" fill="#000">郭</text>
     </mask>
   </defs>
   <rect x="4" y="4" width="92" height="92" rx="14" fill="#b8322f" mask="url(#m)"/>
