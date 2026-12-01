@@ -1,5 +1,5 @@
 ---
-import { formatDate, pick, useT, type Lang } from "../i18n";
+import { formatDate, pick, useT, withBase, type Lang } from "../i18n";
 import type { TimelineItem } from "../lib/data";
 import { inlineMd } from "../lib/markdown";
 
@@ -30,9 +30,12 @@ const range = (it: TimelineItem) => {
           </div>
           <span class="tl-dot" aria-hidden="true" />
           <div class="tl-what">
-            <h3>{pick(it.title, lang)}</h3>
-            <p class="tl-org">{pick(it.org, lang)}</p>
-            {it.desc && <p class="tl-desc prose-inline" set:html={inlineMd(pick(it.desc, lang), lang)} />}
+            {it.logo && <img class="tl-logo" src={withBase(it.logo)} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+            <div>
+              <h3>{pick(it.title, lang)}</h3>
+              <p class="tl-org">{pick(it.org, lang)}</p>
+              {it.desc && <p class="tl-desc prose-inline" set:html={inlineMd(pick(it.desc, lang), lang)} />}
+            </div>
           </div>
         </li>
       );
@@ -120,6 +123,21 @@ const range = (it: TimelineItem) => {
     }
   }
 
+  .tl-what {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .tl-logo {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 5px;
+    border-radius: 14px;
+    object-fit: contain;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line);
+  }
   .tl-what h3 {
     margin: 0;
     font-size: 1.25rem;

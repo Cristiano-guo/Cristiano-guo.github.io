@@ -5,3 +5,6 @@ dist/
 .env.*
 .DS_Store
 *.log
+
+# 旧仓库图片原件（本地备份）
+.old-assets/

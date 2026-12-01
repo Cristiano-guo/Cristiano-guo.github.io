@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { pick, type Lang } from "../i18n";
+import { pick, withBase, type Lang } from "../i18n";
 import type { Award } from "../lib/data";
 
 interface Props {
@@ -17,6 +17,8 @@ const { lang, items } = Astro.props;
         <article class="award card">
           {a.year ? (
             <span class="award-year grad-text">{a.year}</span>
+          ) : a.logo ? (
+            <img class="award-logo" src={withBase(a.logo)} alt="" width="44" height="44" loading="lazy" decoding="async" />
           ) : (
             <span class="award-icon">
               <Icon name="medal" size={24} stroke={1.5} />
@@ -52,6 +54,16 @@ const { lang, items } = Astro.props;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
     flex-shrink: 0;
+  }
+  .award-logo {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 4px;
+    border-radius: 14px;
+    object-fit: contain;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line);
   }
   .award-icon {
     flex-shrink: 0;

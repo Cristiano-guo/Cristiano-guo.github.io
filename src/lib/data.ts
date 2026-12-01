@@ -36,12 +36,14 @@ export interface TimelineItem {
   title: Bi;
   org: Bi;
   desc?: Bi;
+  logo?: string;
 }
 
 export interface Award {
   year?: number | string;
   title: Bi;
   org?: Bi;
+  logo?: string;
 }
 
 export const profile = YAML.parse(profileRaw) as Profile;

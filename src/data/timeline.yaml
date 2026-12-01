@@ -1,11 +1,13 @@
 # 经历时间线（自动按开始时间倒序）
 # type: education | research | internship
 # desc 支持 **加粗** 与 [链接](https://...)
+# logo 可选，放在 public/logos/ 下
 - type: education
   start: 2027-09
   end: ""
   title: { en: Ph.D. Student, zh: 博士研究生 }
   org: { en: Westlake University, zh: 西湖大学 }
+  logo: /logos/westlake.png
   desc:
     en: Advised by [Prof. Fajie Yuan](https://fajieyuan.github.io/).
     zh: 导师：[原发杰](https://fajieyuan.github.io/) 博士
@@ -14,6 +16,7 @@
   end: 2026-08
   title: { en: Visiting Student, zh: 访问学生 }
   org: { en: Westlake University, zh: 西湖大学 }
+  logo: /logos/westlake.png
   desc:
     en: Lab of [Prof. Yandong Wen](https://ydwen.github.io/).
     zh: "[温研东](https://ydwen.github.io/) 实验室"
@@ -24,6 +27,7 @@
   org:
     en: Intelligent Perception and Image Understanding Lab (IPIU), Xidian University
     zh: 西安电子科技大学 智能感知与图像理解实验室（IPIU）
+  logo: /logos/ipiu.png
   desc:
     en: Advised by [Dr. Chao Wang](https://xiaofangxd.github.io/Chao-Wang/about/), Assistant Researcher.
     zh: 导师：[王超](https://xiaofangxd.github.io/Chao-Wang/about/) 助理研究员
@@ -32,3 +36,4 @@
   end: 2027-06
   title: { en: B.Eng. in Intelligence Science and Technology, zh: 智能科学与技术 · 工学学士 }
   org: { en: Xidian University, zh: 西安电子科技大学 }
+  logo: /logos/xidian.png
