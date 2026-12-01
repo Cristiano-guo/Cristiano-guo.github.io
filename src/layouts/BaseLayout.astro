@@ -32,12 +32,14 @@ const personLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name.en,
-  alternateName: profile.name.zh,
+  ...(profile.name.zh !== profile.name.en && !profile.name.zh.includes("你的") && { alternateName: profile.name.zh }),
   email: `mailto:${profile.email}`,
-  url: Astro.site?.toString(),
+  url: new URL(withBase("/"), Astro.site).toString(),
   image: new URL(withBase(profile.avatar), Astro.site).toString(),
   jobTitle: pick(profile.role, "en"),
   affiliation: { "@type": "CollegeOrUniversity", name: "Westlake University" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Xidian University" },
+  knowsAbout: profile.interests.map((i) => pick(i.title, "en")),
   sameAs: socialLinks.map((l) => l.url),
 };
 ---
@@ -50,6 +52,7 @@ const personLd = {
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
     {
       LANGS.map((l) => (
         <link rel="alternate" hreflang={l === "zh" ? "zh-CN" : "en"} href={new URL(switchLangHref(Astro.url.pathname, l), Astro.site)} />

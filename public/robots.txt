@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://cristiano-guo.github.io/sitemap-index.xml
