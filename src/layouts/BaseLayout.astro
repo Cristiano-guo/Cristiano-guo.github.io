@@ -53,6 +53,7 @@ const personLd = {
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
+    <meta name="google-site-verification" content="Y8DoAu3ULZyxn1v52hSqbtQvC6g_s6HFAg5VArKv5VA" />
     {
       LANGS.map((l) => (
         <link rel="alternate" hreflang={l === "zh" ? "zh-CN" : "en"} href={new URL(switchLangHref(Astro.url.pathname, l), Astro.site)} />
